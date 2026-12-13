@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="th" class="light"> 
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Mate - Student Task Management System</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Custom Color Palette -->
+    <script> 
+        tailwind.config = { 
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        sagebg: '#F2F3EC',     /* พื้นหลังหลักครีมอมเขียวอ่อนตามภาพ */
+                        sagecard: '#F7F8F3',   /* กล่องข้อมูลย่อยสีเขียวอ่อนจางๆ */
+                        sageborder: '#E5E7DC', /* เส้นขอบละมุน */
+                        sageaccent: '#6E7D5B', /* สีเขียวโอลีฟเข้มสำหรับเน้นจุดสำคัญ */
+                        charcoal: '#242622',   /* สีปุ่มหลักเข้มแบบในภาพ */
+                        darkbg: '#181A17',     /* พื้นหลัง Dark Mode */
+                        darkcard: '#222521',   /* การ์ด Dark Mode */
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons (เส้นบางสไตล์โมเดิร์นเข้ากับภาพต้นแบบ) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Link External CSS -->
+    <link rel="stylesheet" href="newmate.css">
+</head>
+<body class="bg-sagebg dark:bg-darkbg text-stone-800 dark:text-stone-100 min-h-screen flex flex-col">
+
+    <!-- LOGIN SCREEN -->
+    <div id="auth-screen" class="fixed inset-0 z-50 bg-sagebg dark:bg-darkbg flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-darkcard p-8 md:p-10 rounded-[2rem] shadow-sm w-full max-w-md border border-sageborder dark:border-stone-800">
+            <div class="text-center mb-7">
+                <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-charcoal dark:bg-sageaccent text-white mb-4 shadow-sm">
+                    <i data-lucide="layers" class="w-6 h-6"></i>
+                </div>
+                <h1 id="auth-title" class="text-2xl md:text-3xl font-bold brand-font text-stone-900 dark:text-white">Log in to Task Mate</h1>
+                <p id="auth-subtitle" class="text-sm text-stone-500 dark:text-stone-400 mt-1.5">Your personal academic and task management assistant.</p>
+            </div>
+
+            <form id="auth-form" onsubmit="handleAuth(event)" class="space-y-4">
+    <div id="name-field" class="hidden">
+        <label id="lbl-name" class="block text-xs font-medium text-stone-500 mb-1.5">Full Name</label>
+        <input type="text" id="input-name" class="w-full px-4 py-3 rounded-2xl border border-sageborder dark:border-stone-700 bg-sagecard dark:bg-stone-800/50 text-sm focus:outline-none focus:border-charcoal dark:focus:border-sageaccent" placeholder="Enter your full name">
+    </div>
+    <div>
+        <label id="lbl-email" class="block text-xs font-medium text-stone-500 mb-1.5">Email</label>
+        <input type="email" id="input-email" required class="w-full px-4 py-3 rounded-2xl border border-sageborder dark:border-stone-700 bg-sagecard dark:bg-stone-800/50 text-sm focus:outline-none focus:border-charcoal dark:focus:border-sageaccent" placeholder="student@university.ac.th">
+    </div>
+    <div>
+        <label id="lbl-pass" class="block text-xs font-medium text-stone-500 mb-1.5">Password</label>
+        <input type="password" id="input-pass" required minlength="6" class="w-full px-4 py-3 rounded-2xl border border-sageborder dark:border-stone-700 bg-sagecard dark:bg-stone-800/50 text-sm focus:outline-none focus:border-charcoal dark:focus:border-sageaccent" placeholder="••••••••">
+    </div>
+    <button type="submit" id="auth-btn" class="w-full py-3.5 bg-charcoal dark:bg-sageaccent text-white rounded-full font-medium text-sm transition hover:opacity-90 mt-2">Log In</button>
+</form>
+
+            <div class="mt-6 pt-5 border-t border-sageborder dark:border-stone-800 flex justify-between items-center text-xs">
+                <div>
+                    <span id="auth-switch-text" class="text-stone-500">Don't have an account?</span>
+                    <button onclick="toggleAuthMode()" id="auth-switch-btn" class="font-semibold text-stone-900 dark:text-white underline ml-1">Sign Up</button>
+                </div>
+                <button onclick="toggleLanguage()" class="px-3.5 py-1.5 rounded-full bg-sagecard dark:bg-stone-800 border border-sageborder dark:border-stone-700 font-semibold hover:bg-sageborder/50 transition" id="auth-lang-btn">EN</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP WRAPPER -->
+    <div id="app-wrapper" class="flex-1 flex flex-col hidden">
+        <!-- HEADER (Floating Pill Header Style) -->
+        <header class="px-4 md:px-6 pt-3 pb-2 flex items-center justify-between sticky top-0 z-30 bg-sagebg/90 dark:bg-darkbg/90 backdrop-blur-md">
+            <div class="flex items-center space-x-3">
+                <!-- Brand Logo Circle -->
+                <div class="flex items-center space-x-2.5 cursor-pointer" onclick="switchTab('dashboard')">
+                    <div class="w-10 h-10 rounded-full bg-charcoal dark:bg-sageaccent text-white flex items-center justify-center shadow-sm">
+                        <i data-lucide="layers" class="w-5 h-5"></i>
+                    </div>
+                    <span class="font-bold text-xl tracking-tight text-stone-900 dark:text-white brand-font hidden sm:inline">Task Mate</span>
+                </div>
+
+                <!-- Header Pill Title -->
+                <div class="bg-white dark:bg-darkcard px-5 py-2 rounded-full border border-sageborder/80 dark:border-stone-800 flex items-center space-x-2 shadow-2xs">
+                    <button onclick="toggleSidebar()" class="lg:hidden text-stone-500 hover:text-stone-900 mr-1">
+                        <i data-lucide="menu" class="w-4 h-4"></i>
+                    </button>
+                    <span id="header-page-title" class="font-semibold text-sm md:text-base text-stone-800 dark:text-stone-100 brand-font">Dashboard</span>
+                </div>
+            </div>
+
+            <!-- Right Controls Pill -->
+            <div class="flex items-center space-x-2 bg-white dark:bg-darkcard px-2.5 py-1.5 rounded-full border border-sageborder/80 dark:border-stone-800 shadow-2xs">
+                <!-- Notifications -->
+                <div class="relative">
+                    <button onclick="toggleNotifications()" class="w-8 h-8 rounded-full hover:bg-sagebg dark:hover:bg-stone-800 flex items-center justify-center text-stone-600 dark:text-stone-300 relative">
+                        <i data-lucide="bell" class="w-4 h-4"></i>
+                        <span class="absolute top-1.5 right-2 w-1.5 h-1.5 bg-rose-500 rounded-full"></span>
+                    </button>
+                    <div id="notif-dropdown" class="hidden absolute right-0 mt-3 w-72 md:w-80 bg-white dark:bg-darkcard border border-sageborder dark:border-stone-700 rounded-3xl shadow-lg p-4 z-50 text-xs">
+                        <div class="flex justify-between items-center mb-3 pb-2 border-b border-sageborder dark:border-stone-800">
+                            <span class="font-semibold text-sm" data-i18n="notif_title">Notifications</span>
+                            <button class="text-stone-400 hover:text-stone-700" onclick="toggleNotifications()">
+                                <i data-lucide="x" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <div id="notif-list" class="space-y-2 max-h-60 overflow-y-auto"></div>
+                    </div>
+                </div>
+
+               <!-- Language Switch (TH | EN Pill) -->
+            <div class="flex items-center bg-sagebg dark:bg-stone-800 p-0.5 rounded-full border border-sageborder/60 dark:border-stone-700 text-[11px] font-semibold">
+                <button type="button" onclick="setLanguage('th')" id="btn-lang-th" class="px-2.5 py-1 rounded-full bg-charcoal text-white transition">TH</button>
+                <button type="button" onclick="setLanguage('en')" id="btn-lang-en" class="px-2.5 py-1 rounded-full text-stone-500 hover:text-stone-900 dark:text-stone-400 transition">EN</button>
+            </div>
+
+                <!-- User Profile Chip -->
+                <div class="flex items-center space-x-2 pl-1 pr-2 py-0.5 rounded-full hover:bg-sagebg dark:hover:bg-stone-800 cursor-pointer">
+                    <div class="w-7 h-7 rounded-full bg-sageaccent text-white flex items-center justify-center text-xs font-semibold">TM</div>
+                    <span class="text-xs font-medium text-stone-700 dark:text-stone-200 hidden md:inline" id="header-user-name">Student</span>
+                    <button onclick="logout()" title="Logout" class="text-stone-400 hover:text-rose-500 ml-1">
+                        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div class="flex-1 flex relative overflow-hidden">
+            <!-- SLIM ICON RAIL SIDEBAR (ถอดแบบแถบเมนูแนวตั้งทรงแคปซูลจากภาพ) -->
+            <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 px-3 py-3 flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 bg-sagebg dark:bg-darkbg lg:bg-transparent">
+                <!-- Navigation Capsule -->
+                <div class="bg-white dark:bg-darkcard border border-sageborder/80 dark:border-stone-800 rounded-full p-1.5 flex flex-col items-center space-y-2 shadow-2xs">
+                    <button onclick="switchTab('dashboard')" class="sidebar-link w-10 h-10 rounded-full flex items-center justify-center bg-charcoal text-white transition" data-tab="dashboard" title="Dashboard">
+                        <i data-lucide="home" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="switchTab('subjects')" class="sidebar-link w-10 h-10 rounded-full flex items-center justify-center text-stone-500 hover:bg-sagebg dark:hover:bg-stone-800 transition" data-tab="subjects" title="Subjects">
+                        <i data-lucide="book-open" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="switchTab('assignments')" class="sidebar-link w-10 h-10 rounded-full flex items-center justify-center text-stone-500 hover:bg-sagebg dark:hover:bg-stone-800 transition" data-tab="assignments" title="Smart Tasks">
+                        <i data-lucide="check-square" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="switchTab('grouptasks')" class="sidebar-link w-10 h-10 rounded-full flex items-center justify-center text-stone-500 hover:bg-sagebg dark:hover:bg-stone-800 transition" data-tab="grouptasks" title="Group Tasks">
+                        <i data-lucide="users" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="switchTab('exams')" class="sidebar-link w-10 h-10 rounded-full flex items-center justify-center text-stone-500 hover:bg-sagebg dark:hover:bg-stone-800 transition" data-tab="exams" title="Exams">
+                        <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="switchTab('calendar')" class="sidebar-link w-10 h-10 rounded-full flex items-center justify-center text-stone-500 hover:bg-sagebg dark:hover:bg-stone-800 transition" data-tab="calendar" title="Calendar">
+                        <i data-lucide="calendar" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Bottom Theme & Quick Action Capsule (เหมือนมุมซ้ายล่างในภาพ) -->
+                <div class="bg-white dark:bg-darkcard border border-sageborder/80 dark:border-stone-800 rounded-full p-1.5 flex flex-col items-center space-y-2 shadow-2xs mt-auto">
+                    <button onclick="setTheme('dark')" id="btn-theme-dark" class="w-9 h-9 rounded-full flex items-center justify-center text-stone-400 hover:text-stone-800 dark:text-stone-200 transition" title="Dark Mode">
+                        <i data-lucide="moon" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="setTheme('light')" id="btn-theme-light" class="w-9 h-9 rounded-full flex items-center justify-center bg-sagebg text-stone-800 dark:bg-transparent dark:text-stone-500 transition" title="Light Mode">
+                        <i data-lucide="sun" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- MAIN CONTENT AREA -->
+            <main class="flex-1 px-4 md:px-6 pb-8 overflow-y-auto w-full flex flex-col justify-between">
+                <div>
+                    <!-- FOLDER-STYLE TOP TABS (เลียนแบบแถบแท็บ All offers / Pending review ในภาพ) -->
+                    <div class="flex items-center space-x-2 overflow-x-auto pt-2 px-2 no-scrollbar">
+                        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="top-tab-btn active px-4 py-2.5 rounded-t-2xl text-xs font-medium flex items-center space-x-2 text-stone-600 dark:text-stone-400 hover:text-stone-900 whitespace-nowrap">
+                            <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+                            <span data-i18n="menu_dashboard">Dashboard</span>
+                        </button>
+                        <button onclick="switchTab('assignments')" data-tab="assignments" class="top-tab-btn px-4 py-2.5 rounded-t-2xl text-xs font-medium flex items-center space-x-2 text-stone-600 dark:text-stone-400 hover:text-stone-900 whitespace-nowrap">
+                            <i data-lucide="list-todo" class="w-3.5 h-3.5"></i>
+                            <span data-i18n="menu_tasks">Smart Tasks</span>
+                            <span id="badge-task-count" class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300 text-[10px] font-bold">2</span>
+                        </button>
+                        <button onclick="switchTab('grouptasks')" data-tab="grouptasks" class="top-tab-btn px-4 py-2.5 rounded-t-2xl text-xs font-medium flex items-center space-x-2 text-stone-600 dark:text-stone-400 hover:text-stone-900 whitespace-nowrap">
+                            <i data-lucide="users" class="w-3.5 h-3.5"></i>
+                            <span data-i18n="menu_group">Group Tasks</span>
+                        </button>
+                        <button onclick="switchTab('subjects')" data-tab="subjects" class="top-tab-btn px-4 py-2.5 rounded-t-2xl text-xs font-medium flex items-center space-x-2 text-stone-600 dark:text-stone-400 hover:text-stone-900 whitespace-nowrap">
+                            <i data-lucide="book" class="w-3.5 h-3.5"></i>
+                            <span data-i18n="menu_subjects">Subjects</span>
+                        </button>
+                        <button onclick="switchTab('exams')" data-tab="exams" class="top-tab-btn px-4 py-2.5 rounded-t-2xl text-xs font-medium flex items-center space-x-2 text-stone-600 dark:text-stone-400 hover:text-stone-900 whitespace-nowrap">
+                            <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                            <span data-i18n="menu_exams">Exams</span>
+                        </button>
+                        <button onclick="switchTab('calendar')" data-tab="calendar" class="top-tab-btn px-4 py-2.5 rounded-t-2xl text-xs font-medium flex items-center space-x-2 text-stone-600 dark:text-stone-400 hover:text-stone-900 whitespace-nowrap">
+                            <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i>
+                            <span data-i18n="menu_calendar">Calendar</span>
+                        </button>
+                    </div>
+
+                    <!-- MAIN WHITE CONTAINER SHEET (พื้นหลังขาวโค้งมนขนาดใหญ่ที่ห่อหุ้มเนื้อหาทั้งหมด) -->
+                    <div class="bg-white dark:bg-darkcard rounded-[2rem] p-6 md:p-8 border border-sageborder/80 dark:border-stone-800 shadow-2xs min-h-[75vh]">
+                        
+                        <!-- DASHBOARD -->
+                        <div id="tab-dashboard" class="space-y-6">
+                            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-4 border-b border-sageborder dark:border-stone-800">
+                                <div>
+                                    <h2 class="text-xl md:text-2xl font-bold brand-font text-stone-900 dark:text-white" data-i18n="welcome">Welcome back, Task Mate!</h2>
+                                    <p class="text-xs md:text-sm text-stone-500 dark:text-stone-400 mt-0.5" data-i18n="dash_desc">Here is your academic overview and task priority list for today.</p>
+                                </div>
+                                <div class="text-xs font-medium text-stone-600 dark:text-stone-300 bg-sagecard dark:bg-stone-800 border border-sageborder dark:border-stone-700 px-4 py-2 rounded-full flex items-center space-x-2">
+                                    <i data-lucide="calendar" class="w-3.5 h-3.5 text-sageaccent"></i>
+                                    <span id="current-date-display">Mon, Dec 7, 2026</span>
+                                </div>
+                            </div>
+
+                            <!-- Overall Progress Bar -->
+                            <div class="bg-sagecard dark:bg-stone-800/60 p-5 rounded-3xl border border-sageborder/70 dark:border-stone-800">
+                                <div class="flex justify-between items-center mb-2.5">
+                                    <span class="font-semibold text-xs text-stone-700 dark:text-stone-200" data-i18n="progress_title">Overall Task Progress</span>
+                                    <span id="progress-percent" class="text-sageaccent font-bold text-xs bg-white dark:bg-stone-800 px-2.5 py-0.5 rounded-full border border-sageborder dark:border-stone-700">0%</span>
+                                </div>
+                                <div class="w-full bg-sageborder/70 dark:bg-stone-700 h-2.5 rounded-full overflow-hidden">
+                                    <div id="progress-bar-fill" class="bg-charcoal dark:bg-sageaccent h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                            </div>
+
+                            <!-- 4 Stat Cards (ออกแบบให้มีกล่องย่อยข้างในเหมือนการ์ดในภาพ) -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                                <div class="bg-sagecard dark:bg-stone-800/50 p-5 rounded-3xl border border-sageborder/70 dark:border-stone-800">
+                                    <div class="flex items-center justify-between text-stone-500 text-xs font-medium">
+                                        <span data-i18n="stat_subjects">Total Subjects</span>
+                                        <i data-lucide="book-open" class="w-4 h-4 text-sageaccent"></i>
+                                    </div>
+                                    <div class="text-3xl font-bold mt-2 brand-font text-stone-900 dark:text-white" id="stat-total-subjects">3</div>
+                                    <span class="text-[11px] text-stone-500 mt-1 block" data-i18n="stat_active_courses">Active courses</span>
+                                </div>
+                                <div class="bg-sagecard dark:bg-stone-800/50 p-5 rounded-3xl border border-sageborder/70 dark:border-stone-800">
+                                    <div class="flex items-center justify-between text-stone-500 text-xs font-medium">
+                                        <span data-i18n="stat_tasks">Total Tasks</span>
+                                        <i data-lucide="check-circle-2" class="w-4 h-4 text-indigo-500"></i>
+                                    </div>
+                                    <div class="text-3xl font-bold mt-2 brand-font text-stone-900 dark:text-white" id="stat-total-tasks">2</div>
+                                    <span class="text-[11px] text-stone-500 mt-1 block" data-i18n="stat_managed">Managed in Task Mate</span>
+                                </div>
+                                <div class="bg-sagecard dark:bg-stone-800/50 p-5 rounded-3xl border border-sageborder/70 dark:border-stone-800">
+                                    <div class="flex items-center justify-between text-stone-500 text-xs font-medium">
+                                        <span data-i18n="stat_exams">Upcoming Exams</span>
+                                        <i data-lucide="clock" class="w-4 h-4 text-rose-500"></i>
+                                    </div>
+                                    <div class="text-3xl font-bold mt-2 brand-font text-stone-900 dark:text-white" id="stat-total-exams">1</div>
+                                    <span class="text-[11px] text-stone-500 mt-1 block" data-i18n="stat_upcoming_exam">Exam schedule</span>
+                                </div>
+                                <div class="bg-sagecard dark:bg-stone-800/50 p-5 rounded-3xl border border-sageborder/70 dark:border-stone-800">
+                                    <div class="flex items-center justify-between text-stone-500 text-xs font-medium">
+                                        <span data-i18n="stat_streak">Study Streak</span>
+                                        <i data-lucide="flame" class="w-4 h-4 text-amber-500"></i>
+                                    </div>
+                                    <div class="text-3xl font-bold mt-2 brand-font text-stone-900 dark:text-white">6</div>
+                                    <span class="text-[11px] text-stone-500 mt-1 block" data-i18n="stat_days">Days in a row</span>
+                                </div>
+                            </div>
+
+                            <!-- Priority Deadlines & Quick Actions -->
+                            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 pt-2">
+                                <div class="lg:col-span-2 space-y-3">
+                                    <div class="flex justify-between items-center">
+                                        <h3 class="font-semibold text-base text-stone-900 dark:text-white" data-i18n="top_priority_title">Top Priority Deadlines</h3>
+                                        <button onclick="switchTab('assignments')" class="text-xs text-stone-500 hover:text-stone-900 dark:hover:text-white font-medium underline" data-i18n="view_all">View all</button>
+                                    </div>
+                                    <div id="dashboard-priority-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+                                </div>
+
+                                <div class="space-y-3">
+                                    <h3 class="font-semibold text-base text-stone-900 dark:text-white" data-i18n="quick_actions">Quick Actions</h3>
+                                    <div class="space-y-2.5">
+                                        <button onclick="openTaskModal()" class="w-full text-left px-4 py-3.5 rounded-2xl bg-sagecard dark:bg-stone-800 hover:bg-sageborder/60 dark:hover:bg-stone-700 border border-sageborder/60 dark:border-stone-700 text-xs font-medium transition flex items-center justify-between">
+                                            <span class="flex items-center space-x-2.5">
+                                                <span class="w-7 h-7 rounded-full bg-white dark:bg-stone-700 flex items-center justify-center"><i data-lucide="plus" class="w-3.5 h-3.5 text-stone-700 dark:text-stone-200"></i></span>
+                                                <span data-i18n="qa_add">Add Task & Priority</span>
+                                            </span>
+                                            <i data-lucide="chevron-right" class="w-4 h-4 text-stone-400"></i>
+                                        </button>
+                                        <button onclick="switchTab('grouptasks')" class="w-full text-left px-4 py-3.5 rounded-2xl bg-sagecard dark:bg-stone-800 hover:bg-sageborder/60 dark:hover:bg-stone-700 border border-sageborder/60 dark:border-stone-700 text-xs font-medium transition flex items-center justify-between">
+                                            <span class="flex items-center space-x-2.5">
+                                                <span class="w-7 h-7 rounded-full bg-white dark:bg-stone-700 flex items-center justify-center"><i data-lucide="users" class="w-3.5 h-3.5 text-stone-700 dark:text-stone-200"></i></span>
+                                                <span data-i18n="qa_group">Manage Group Tasks</span>
+                                            </span>
+                                            <i data-lucide="chevron-right" class="w-4 h-4 text-stone-400"></i>
+                                        </button>
+                                        <button onclick="syncWithDeviceCalendar()" class="w-full text-left px-4 py-3.5 rounded-2xl bg-sagecard dark:bg-stone-800 hover:bg-sageborder/60 dark:hover:bg-stone-700 border border-sageborder/60 dark:border-stone-700 text-xs font-medium transition flex items-center justify-between">
+                                            <span class="flex items-center space-x-2.5">
+                                                <span class="w-7 h-7 rounded-full bg-white dark:bg-stone-700 flex items-center justify-center"><i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-stone-700 dark:text-stone-200"></i></span>
+                                                <span data-i18n="qa_sync">Sync Device Calendar</span>
+                                            </span>
+                                            <i data-lucide="chevron-right" class="w-4 h-4 text-stone-400"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SUBJECTS -->
+                        <div id="tab-subjects" class="space-y-6 hidden">
+                            <div class="flex justify-between items-center pb-4 border-b border-sageborder dark:border-stone-800">
+                                <h2 class="text-xl md:text-2xl font-bold brand-font" data-i18n="sub_title">All Subjects</h2>
+                                <button onclick="openSubjectModal()" class="px-5 py-2.5 bg-charcoal dark:bg-sageaccent text-white rounded-full text-xs font-medium hover:opacity-90 flex items-center space-x-1.5">
+                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                    <span data-i18n="sub_add">Add Subject</span>
+                                </button>
+                            </div>
+                            <div id="subjects-container" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+                        </div>
+
+                        <!-- SMART TASKS -->
+                        <div id="tab-assignments" class="space-y-6 hidden">
+                            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b border-sageborder dark:border-stone-800">
+                                <div>
+                                    <h2 class="text-xl md:text-2xl font-bold brand-font" data-i18n="task_main_title">Smart Task Prioritization</h2>
+                                    <p class="text-xs text-stone-500 mt-0.5" data-i18n="task_main_desc">Task Mate analyzes urgency and automatically ranks your important tasks at the top.</p>
+                                </div>
+                                <button onclick="openTaskModal()" class="px-5 py-2.5 bg-charcoal dark:bg-sageaccent text-white rounded-full text-xs font-medium hover:opacity-90 flex items-center space-x-1.5 whitespace-nowrap">
+                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                    <span data-i18n="task_add_btn">Add New Task</span>
+                                </button>
+                            </div>
+
+                            <div class="rounded-3xl border border-sageborder dark:border-stone-800 overflow-x-auto">
+                                <table class="w-full text-left border-collapse text-xs md:text-sm min-w-[600px]">
+                                    <thead>
+                                        <tr class="border-b border-sageborder dark:border-stone-800 bg-sagecard dark:bg-stone-800/80 text-[11px] uppercase font-semibold text-stone-500">
+                                            <th class="p-4 w-14 text-center" data-i18n="th_status">Status</th>
+                                            <th class="p-4" data-i18n="th_priority">Priority</th>
+                                            <th class="p-4" data-i18n="th_name">Task Name</th>
+                                            <th class="p-4" data-i18n="th_subject">Subject</th>
+                                            <th class="p-4" data-i18n="th_deadline">Deadline</th>
+                                            <th class="p-4 text-center" data-i18n="th_action">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="task-table-body" class="divide-y divide-sageborder/60 dark:divide-stone-800"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- GROUP TASKS (ออกแบบการ์ดตามสไตล์ Offer Cards ในภาพต้นแบบเป๊ะๆ) -->
+                        <div id="tab-grouptasks" class="space-y-6 hidden">
+                            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b border-sageborder dark:border-stone-800">
+                                <div>
+                                    <h2 class="text-xl md:text-2xl font-bold brand-font" data-i18n="group_main_title">Group Tasks & Collaboration</h2>
+                                    <p class="text-xs text-stone-500 mt-0.5" data-i18n="group_main_desc">Manage team projects, assign members, and track group assignments in one place.</p>
+                                </div>
+                                <button onclick="openGroupModal()" class="px-5 py-2.5 bg-charcoal dark:bg-sageaccent text-white rounded-full text-xs font-medium hover:opacity-90 flex items-center space-x-1.5 whitespace-nowrap">
+                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                    <span data-i18n="group_add_btn">Add Group Task</span>
+                                </button>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="group-tasks-grid"></div>
+                        </div>
+
+                        <!-- EXAMS -->
+                        <div id="tab-exams" class="space-y-6 hidden">
+                            <div class="flex justify-between items-center pb-4 border-b border-sageborder dark:border-stone-800">
+                                <h2 class="text-xl md:text-2xl font-bold brand-font" data-i18n="exam_title">Exam Schedules</h2>
+                                <button onclick="openExamModal()" class="px-5 py-2.5 bg-charcoal dark:bg-sageaccent text-white rounded-full text-xs font-medium hover:opacity-90 flex items-center space-x-1.5">
+                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                    <span data-i18n="exam_add">Add Exam</span>
+                                </button>
+                            </div>
+                            <div id="exams-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                        </div>
+
+                        <!-- CALENDAR -->
+                        <div id="tab-calendar" class="space-y-6 hidden">
+                            <div class="flex justify-between items-center flex-wrap gap-4 pb-4 border-b border-sageborder dark:border-stone-800">
+                                <div>
+                                    <h2 class="text-xl md:text-2xl font-bold brand-font" data-i18n="cal_title">Calendar & Device Sync</h2>
+                                    <p class="text-xs text-stone-500 mt-0.5" data-i18n="cal_desc">Export and sync your study schedules and deadlines directly to your device calendar.</p>
+                                </div>
+                                <div class="flex items-center space-x-2 flex-wrap gap-2">
+                                    <button onclick="syncWithDeviceCalendar()" class="px-4 py-2 bg-charcoal dark:bg-sageaccent text-white rounded-full text-xs font-medium hover:opacity-90 flex items-center space-x-1.5">
+                                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                                        <span data-i18n="sync_btn">Sync (.ics)</span>
+                                    </button>
+                                    <select id="calendar-year" onchange="renderCalendar()" class="px-3.5 py-2 rounded-full border border-sageborder dark:border-stone-700 bg-sagecard dark:bg-stone-800 text-xs font-medium focus:outline-none">
+                                        <option value="2026" selected>2026</option>
+                                        <option value="2027">2027</option>
+                                    </select>
+                                    <select id="calendar-month" onchange="renderCalendar()" class="px-3.5 py-2 rounded-full border border-sageborder dark:border-stone-700 bg-sagecard dark:bg-stone-800 text-xs font-medium focus:outline-none">
+                                        <option value="0">January</option><option value="1">February</option><option value="2">March</option><option value="3">April</option><option value="4">May</option><option value="5">June</option><option value="6">July</option><option value="7">August</option><option value="8">September</option><option value="9">October</option><option value="10">November</option><option value="11" selected>December</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="overflow-x-auto">
+                                <div class="grid grid-cols-7 gap-2 text-center font-semibold text-[11px] uppercase text-stone-400 mb-3 min-w-[500px]">
+                                    <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+                                </div>
+                                <div class="grid grid-cols-7 gap-2 text-center min-w-[500px]" id="calendar-days-grid"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FOOTER -->
+                <footer class="mt-8 px-4 py-6 text-xs text-stone-500 dark:text-stone-400">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 pb-6 border-b border-sageborder dark:border-stone-800">
+                        <div>
+                            <div class="flex items-center space-x-2 mb-2">
+                                <div class="w-6 h-6 rounded-full bg-charcoal dark:bg-sageaccent text-white flex items-center justify-center">
+                                    <i data-lucide="layers" class="w-3 h-3"></i>
+                                </div>
+                                <span class="font-bold text-stone-800 dark:text-stone-100 text-sm brand-font">Task Mate</span>
+                            </div>
+                            <p class="leading-relaxed" data-i18n="footer_desc">Smart task and assignment management platform designed with care to elevate your student life.</p>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-stone-800 dark:text-stone-200 mb-2" data-i18n="footer_links">Quick Links</h4>
+                            <ul class="space-y-1.5">
+                                <li><a href="#" onclick="switchTab('dashboard')" class="hover:text-stone-900 dark:hover:text-white" data-i18n="menu_dashboard">Dashboard</a></li>
+                                <li><a href="#" onclick="switchTab('assignments')" class="hover:text-stone-900 dark:hover:text-white" data-i18n="menu_tasks">Smart Tasks & Priority</a></li>
+                                <li><a href="#" onclick="switchTab('calendar')" class="hover:text-stone-900 dark:hover:text-white" data-i18n="menu_calendar">Calendar & Sync</a></li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-stone-800 dark:text-stone-200 mb-2" data-i18n="footer_support">Support & Policy</h4>
+                            <ul class="space-y-1.5">
+                                <li><a href="#" onclick="alert('Task Mate is built to help students manage academic deadlines smoothly.')" class="hover:text-stone-900 dark:hover:text-white" data-i18n="footer_about">About Us</a></li>
+                                <li><a href="#" onclick="alert('Contact us at support@taskmate.app')" class="hover:text-stone-900 dark:hover:text-white" data-i18n="footer_contact">Contact</a></li>
+                                <li><a href="#" onclick="alert('We protect your privacy and store tasks locally.')" class="hover:text-stone-900 dark:hover:text-white" data-i18n="footer_privacy">Privacy Policy</a></li>
+                                <li><a href="#" onclick="alert('Visit our Help Center for assistance.')" class="hover:text-stone-900 dark:hover:text-white" data-i18n="footer_help">Help Center</a></li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-stone-800 dark:text-stone-200 mb-2" data-i18n="footer_user_section">User Account</h4>
+                            <p id="footer-user-info" class="font-medium text-stone-700 dark:text-stone-300">Logged in as: student@taskmate.app</p>
+                            <p class="mt-1.5 text-sageaccent font-medium">Task Mate v4.0 • Minimal Sage Edition</p>
+                        </div>
+                    </div>
+                    <div class="text-center pt-4 text-[11px] text-stone-400">
+                        <p data-i18n="footer_rights">© 2026 Task Mate Student Task Management System. All rights reserved.</p>
+                    </div>
+                </footer>
+            </main>
+        </div>
+    </div>
+
+    <!-- MODALS -->
+    <!-- TASK MODAL -->
+    <div id="task-modal" class="fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-xs hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-darkcard p-7 rounded-[2rem] w-full max-w-md border border-sageborder dark:border-stone-800 shadow-xl">
+            <h3 class="text-lg font-bold brand-font mb-4">Add Task & Priority</h3>
+            <form onsubmit="handleAddTask(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-medium text-stone-500 mb-1">Task Name</label>
+                    <input type="text" id="new-task-name" required class="w-full px-4 py-2.5 rounded-2xl border border-sageborder dark:border-stone-700 bg-sagecard dark:bg-stone-800 text-sm focus:outline-none focus:border-charcoal" placeholder="e.g. Project Report">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-stone-500 mb-1">Subject</label>
+                    <input type="text" id="new-task-subject" required class="w-full px-4 py-2.5 rounded-2xl border border-sageborder dark:border-stone-700 bg-sagecard dark:bg-stone-800 text-sm focus:outline-none focus:border-charcoal" placeholder="e.g. IT Thinking Skills">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-stone-500 mb-1">Deadline</label>
+                    <input type="date" id="new-task-date" required class="w-full px-4 py-2.5 rounded-2xl border border-sageborder dark:border-stone-700 bg-sagecard dark:bg-stone-800 text-sm focus:outline-none focus:border-charcoal">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-stone-500 mb-1">Importance</label>
+                    <select id="new-task-importance" class="w-full px-4 py-2.5 rounded-2xl border border-sageborder dark:border-stone-700 bg-sagecard dark:bg-stone-800 text-sm focus:outline-none focus:border-charcoal">
+                        <option value="high">High</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                </div>
+                <div class="flex justify-end space-x-2 pt-3">
+                    <button type="button" onclick="closeTaskModal()" class="px-5 py-2.5 rounded-full bg-sagecard dark:bg-stone-800 text-xs font-medium hover:bg-sageborder transition">Cancel</button>
+                    <button type="submit" class="px-5 py-2.5 bg-charcoal dark:bg-sageaccent text-white rounded-full text-xs font-medium hover:opacity-90">Save & Prioritize</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- GROUP MODAL -->
+    <div id="group-modal" class="fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-xs hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-darkcard p-7 rounded-[2rem] w-full max-w-md border border-sageborder dark:border-stone-800 shadow-xl">
+            <h3 class="text-lg font-bold brand-font mb-4">Add Group Task</h3>
+            <form onsubmit="handleAddGroupTask(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-medium text-stone-500 mb-1">Group Project Name</label>
+                    <input type="text" id="new-group-name" required class="w-full px-4 py-2.5 rounded-2xl border border-sageborder dark:border-stone-700 bg-sagecard dark:bg-stone-800 text-sm focus:outline-none focus:border-charcoal" placeholder="e.g. Website Presentation">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-stone-500 mb-1">Team Members (Comma separated)</label>
+                    <input type="text" id="new-group-members" required class="w-full px-4 py-2.5 rounded-2xl border border-sageborder dark:border-stone-700 bg-sagecard dark:bg-stone-800 text-sm focus:outline-none focus:border-charcoal" placeholder="e.g. Alex, Sarah, John">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-stone-500 mb-1">Deadline</label>
+                    <input type="date" id="new-group-date" required class="w-full px-4 py-2.5 rounded-2xl border border-sageborder dark:border-stone-700 bg-sagecard dark:bg-stone-800 text-sm focus:outline-none focus:border-charcoal">
+                </div>
+                <div class="flex justify-end space-x-2 pt-3">
+                    <button type="button" onclick="closeGroupModal()" class="px-5 py-2.5 rounded-full bg-sagecard dark:bg-stone-800 text-xs font-medium hover:bg-sageborder transition">Cancel</button>
+                    <button type="submit" class="px-5 py-2.5 bg-charcoal dark:bg-sageaccent text-white rounded-full text-xs font-medium hover:opacity-90">Save Group Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- EXAM MODAL -->
+    <div id="exam-modal" class="fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-xs hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-darkcard p-7 rounded-[2rem] w-full max-w-md border border-sageborder dark:border-stone-800 shadow-xl">
+            <h3 class="text-lg font-bold brand-font mb-4">Add Exam Schedule</h3>
+            <form onsubmit="handleAddExam(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-medium text-stone-500 mb-1">Exam Type</label>
+                    <select id="new-exam-type" class="w-full px-4 py-2.5 rounded-2xl border border-sageborder dark:border-stone-700 bg-sagecard dark:bg-stone-800 text-sm focus:outline-none focus:border-charcoal">
+                        <option value="Midterm Exam">Midterm Exam</option>
+                        <option value="Final Exam">Final Exam</option>
+                        <option value="Oral Test">Oral Test</option>
+                        <option value="Quiz">Quiz</option>
+                        <option value="Exam">Exam</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-stone-500 mb-1">Exam Name</label>
+                    <input type="text" id="new-exam-name" required class="w-full px-4 py-2.5 rounded-2xl border border-sageborder dark:border-stone-700 bg-sagecard dark:bg-stone-800 text-sm focus:outline-none focus:border-charcoal" placeholder="e.g. IT Thinking Skills">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-stone-500 mb-1">Room & Time</label>
+                    <input type="text" id="new-exam-room" required class="w-full px-4 py-2.5 rounded-2xl border border-sageborder dark:border-stone-700 bg-sagecard dark:bg-stone-800 text-sm focus:outline-none focus:border-charcoal" placeholder="e.g. Room: 30-202 | Time: 09:00 - 11:00">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-stone-500 mb-1">Exam Date</label>
+                    <input type="date" id="new-exam-date" required class="w-full px-4 py-2.5 rounded-2xl border border-sageborder dark:border-stone-700 bg-sagecard dark:bg-stone-800 text-sm focus:outline-none focus:border-charcoal">
+                </div>
+                <div class="flex justify-end space-x-2 pt-3">
+                    <button type="button" onclick="closeExamModal()" class="px-5 py-2.5 rounded-full bg-sagecard dark:bg-stone-800 text-xs font-medium hover:bg-sageborder transition">Cancel</button>
+                    <button type="submit" class="px-5 py-2.5 bg-charcoal dark:bg-sageaccent text-white rounded-full text-xs font-medium hover:opacity-90">Save Exam</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- SUBJECT MODAL -->
+    <div id="subject-modal" class="fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-xs hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-darkcard p-7 rounded-[2rem] w-full max-w-md border border-sageborder dark:border-stone-800 shadow-xl">
+            <h3 class="text-lg font-bold brand-font mb-4">Add New Subject</h3>
+            <form onsubmit="handleAddSubject(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-medium text-stone-500 mb-1">Subject Code</label>
+                    <input type="text" id="new-sub-code" required class="w-full px-4 py-2.5 rounded-2xl border border-sageborder dark:border-stone-700 bg-sagecard dark:bg-stone-800 text-sm focus:outline-none focus:border-charcoal" placeholder="e.g. IT 2303">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-stone-500 mb-1">Subject Name</label>
+                    <input type="text" id="new-sub-name" required class="w-full px-4 py-2.5 rounded-2xl border border-sageborder dark:border-stone-700 bg-sagecard dark:bg-stone-800 text-sm focus:outline-none focus:border-charcoal" placeholder="e.g. Web Programming">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-stone-500 mb-1">Class Schedule & Room</label>
+                    <input type="text" id="new-sub-time" required class="w-full px-4 py-2.5 rounded-2xl border border-sageborder dark:border-stone-700 bg-sagecard dark:bg-stone-800 text-sm focus:outline-none focus:border-charcoal" placeholder="e.g. Class: Tue 10:00 - 13:00 (30-202)">
+                </div>
+                <div class="flex justify-end space-x-2 pt-3">
+                    <button type="button" onclick="closeSubjectModal()" class="px-5 py-2.5 rounded-full bg-sagecard dark:bg-stone-800 text-xs font-medium hover:bg-sageborder transition">Cancel</button>
+                    <button type="submit" class="px-5 py-2.5 bg-charcoal dark:bg-sageaccent text-white rounded-full text-xs font-medium hover:opacity-90">Save Subject</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="newmate.js"></script>
+</body>
+</html>
